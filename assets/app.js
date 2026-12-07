@@ -28,7 +28,7 @@ function renderChrome(){
   const h=$('#siteheader'); if(!h)return;
   const cartCount=ST.cart.reduce((a,i)=>a+i.qty,0);
   h.innerHTML=
-  '<div class="announce">'+ST.settings.announcement+'</div>'+
+  '<div class="announce"><span class="ann-full">'+ST.settings.announcement+'</span><span class="ann-short">'+(ST.settings.announcementShort||'Premium Quality Jackets - Wholesale Supplier')+'</span></div>'+
   '<div class="wrap hrow">'+
     '<button class="iconbtn" id="burger" aria-label="Open menu">'+ico.menu+'</button>'+
     '<a class="brand" href="index.html"><img src="assets/img/logo.jpg" alt="NJ Rework Jacket logo"><span class="bname">NJ <span>Rework</span> Jacket</span></a>'+
@@ -63,7 +63,7 @@ function renderChrome(){
   f.innerHTML='<div class="wrap"><div class="foot-main">'+
     '<div><a class="brand" href="index.html"><img src="assets/img/logo.jpg" alt="NJ Rework Jacket logo"><span class="bname">NJ <span>Rework</span> Jacket</span></a>'+
     '<p class="muted" style="margin-top:14px">Wholesale supplier of premium quality jackets. Rework, workwear, genuine leather, denim, bomber and winter jackets, finished to a top quality standard.</p>'+
-    '<p style="margin:6px 0">WhatsApp: <a class="tlink" style="padding:0;min-height:0;display:inline" href="'+waLink()+'" target="_blank" rel="noopener">'+ST.settings.whatsapp+'</a></p>'+
+    '<p style="margin:6px 0">WhatsApp: <a class="tlink" href="'+waLink()+'" target="_blank" rel="noopener">'+ST.settings.whatsapp+'</a></p>'+
     '<p class="muted" style="margin:0">Email: '+(ST.settings.email?ST.settings.email:'to be confirmed')+'</p></div>'+
     '<div><h3>Shop</h3><a class="flink" href="shop.html">Shop All Jackets</a>'+ST.categories.slice(0,4).map(c=>'<a class="flink" href="category.html?cat='+c.id+'">'+c.name+'</a>').join('')+'</div>'+
     '<div><h3>Help</h3><a class="flink" href="faq.html">FAQ</a><a class="flink" href="size-guide.html">Size Guide</a><a class="flink" href="care-guide.html">Jacket Care Guide</a><a class="flink" href="wholesale.html">Wholesale Orders</a><a class="flink" href="privacy.html">Privacy Policy</a><a class="flink" href="terms.html">Terms</a></div>'+
@@ -178,7 +178,7 @@ function initCart(){
 }
 function initCheckout(){
   const form=$('#coform'); if(!form)return;
-  if(!ST.cart.length){$('#coroot').innerHTML='<div class="emptybox"><h3>Your cart is empty</h3><p class="muted">Add jackets to the cart first, then check out.</p><a class="btn" href="shop.html">Shop Jackets</a></div>';return}
+  if(!ST.cart.length){$('#costate').innerHTML='<div class="emptybox"><h3>Your cart is empty</h3><p class="muted">Add jackets to the cart first, then check out.</p><a class="btn" href="shop.html">Shop Jackets</a></div>';return}
   $('#cosummary').innerHTML=ST.cart.map(i=>{const p=prod(i.id);return p?'<div class="sumrow"><span>'+p.name+' ('+i.size+') x '+i.qty+'</span><span>'+money(p.price*i.qty)+'</span></div>':''}).join('')+'<div class="sumrow"><span>Delivery</span><span>'+ST.settings.deliveryNote+'</span></div><div class="sumrow total"><span>Total</span><span>'+money(cartTotal())+'</span></div>';
   const pays=[]; const P=ST.settings.payments;
   if(P.cod.on)pays.push({id:'cod',name:'Cash on Delivery',note:P.cod.note});
@@ -236,12 +236,12 @@ function initWholesale(){
 function initAdmin(){
   const root=$('#adminroot'); if(!root)return;
   const st=ST.settings;
-  $('#a_wa').value=st.whatsapp; $('#a_email').value=st.email; $('#a_ann').value=st.announcement;
+  $('#a_wa').value=st.whatsapp; $('#a_email').value=st.email; $('#a_ann').value=st.announcement; $('#a_annshort').value=st.announcementShort||'Premium Quality Jackets - Wholesale Supplier';
   $('#a_bankname').value=st.bankName; $('#a_title').value=st.accountTitle; $('#a_acc').value=st.accountNumber; $('#a_iban').value=st.iban;
   $('#a_cod').checked=st.payments.cod.on; $('#a_bank').checked=st.payments.bank.on; $('#a_wao').checked=st.payments.whatsappOrder.on;
-  $('#asettings').addEventListener('submit',e=>{e.preventDefault();st.whatsapp=$('#a_wa').value.trim()||st.whatsapp;st.email=$('#a_email').value.trim();st.announcement=$('#a_ann').value.trim()||st.announcement;st.bankName=$('#a_bankname').value;st.accountTitle=$('#a_title').value;st.accountNumber=$('#a_acc').value;st.iban=$('#a_iban').value;st.payments.cod.on=$('#a_cod').checked;st.payments.bank.on=$('#a_bank').checked;st.payments.whatsappOrder.on=$('#a_wao').checked;save();renderChrome();toast('Settings saved and live on the storefront.')});
+  $('#asettings').addEventListener('submit',e=>{e.preventDefault();st.whatsapp=$('#a_wa').value.trim()||st.whatsapp;st.email=$('#a_email').value.trim();st.announcement=$('#a_ann').value.trim()||st.announcement;st.announcementShort=$('#a_annshort').value.trim()||st.announcementShort||'Premium Quality Jackets - Wholesale Supplier';st.bankName=$('#a_bankname').value;st.accountTitle=$('#a_title').value;st.accountNumber=$('#a_acc').value;st.iban=$('#a_iban').value;st.payments.cod.on=$('#a_cod').checked;st.payments.bank.on=$('#a_bank').checked;st.payments.whatsappOrder.on=$('#a_wao').checked;save();renderChrome();toast('Settings saved and live on the storefront.')});
   const tb=$('#aprod tbody');
-  tb.innerHTML=ST.products.map(p=>'<tr><td>'+p.sku+'</td><td>'+p.name+'</td><td><input type="number" min="0" value="'+p.price+'" data-price="'+p.id+'" aria-label="Price for '+p.name+'"></td><td><select data-stock="'+p.id+'" aria-label="Stock for '+p.name+'">'+['In Stock','Low Stock','Out of Stock'].map(s=>'<option'+(p.stock===s?' selected':'')+'>'+s+'</option>').join('')+'</select></td></tr>').join('');
+  tb.innerHTML=ST.products.map(p=>'<tr><td data-label="SKU">'+p.sku+'</td><td data-label="Product">'+p.name+'</td><td data-label="Price (PKR)"><input type="number" min="0" value="'+p.price+'" data-price="'+p.id+'" aria-label="Price for '+p.name+'"></td><td data-label="Stock"><select data-stock="'+p.id+'" aria-label="Stock for '+p.name+'">'+['In Stock','Low Stock','Out of Stock'].map(s=>'<option'+(p.stock===s?' selected':'')+'>'+s+'</option>').join('')+'</select></td></tr>').join('');
   $('#aprod').addEventListener('submit',e=>{e.preventDefault();$$('[data-price]',tb).forEach(inp=>{const p=prod(inp.dataset.price);if(p)p.price=Math.max(0,+inp.value||0)});$$('[data-stock]',tb).forEach(sel=>{const p=prod(sel.dataset.stock);if(p)p.stock=sel.value});save();toast('Product prices and stock saved.')});
   $('#aorders').innerHTML=ST.orders.length?ST.orders.slice().reverse().map(o=>'<div class="cartrow" style="grid-template-columns:1fr"><div><strong>'+o.number+'</strong> / '+o.name+' / '+o.city+' / '+o.payment+' / '+money(o.total)+(o.receipt?'<br><span class="small">Receipt: '+o.receipt+'</span>':'')+'<br><label class="small">Status <select data-ostatus="'+o.number+'">'+['New','Confirmed','Delivered','Cancelled'].map(s=>'<option'+(o.status===s?' selected':'')+'>'+s+'</option>').join('')+'</select></label></div></div>').join(''):'<p class="muted">No orders yet.</p>';
   $$('[data-ostatus]').forEach(sel=>sel.addEventListener('change',()=>{const o=ST.orders.find(x=>x.number===sel.dataset.ostatus);if(o){o.status=sel.value;save();toast('Order status updated.')}}));
