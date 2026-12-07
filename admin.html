@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin - NJ Rework Jacket</title>
+<meta name="description" content="Demo admin for the NJ Rework Jacket store: settings, payment options, product prices and orders.">
+<link rel="icon" href="assets/img/logo.jpg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="admin">
+<header class="site" id="siteheader"></header>
+<main><section><div class="wrap" id="adminroot">
+  <h1>Store Admin</h1>
+  <p class="muted">Local demo admin. Changes save on this device and show on the storefront right away. <a class="tlink" href="index.html">Open the storefront</a></p>
+
+  <form id="asettings" class="patch" style="margin-top:22px">
+    <h2 style="font-size:22px">Site Settings</h2>
+    <label class="fl" for="a_wa">WhatsApp number (single setting, used everywhere)</label><input class="fi" id="a_wa">
+    <label class="fl" for="a_email">Email (leave empty to show: to be confirmed)</label><input class="fi" id="a_email">
+    <label class="fl" for="a_ann">Announcement bar line</label><input class="fi" id="a_ann">
+    <h3 style="margin-top:20px">Payment Options</h3>
+    <label class="switchrow"><input type="checkbox" id="a_cod"> Cash on Delivery ON</label>
+    <label class="switchrow"><input type="checkbox" id="a_bank"> Bank Transfer ON</label>
+    <label class="switchrow"><input type="checkbox" id="a_wao"> Order via WhatsApp ON</label>
+    <h3 style="margin-top:20px">Bank Transfer Details (dummy placeholders)</h3>
+    <p class="muted">These are placeholder values for the demo store. Replace them with the real account before live orders. They show only at checkout, from these settings.</p>
+    <label class="fl" for="a_bankname">Bank name</label><input class="fi" id="a_bankname">
+    <label class="fl" for="a_title">Account title</label><input class="fi" id="a_title">
+    <label class="fl" for="a_acc">Account number</label><input class="fi" id="a_acc">
+    <label class="fl" for="a_iban">IBAN</label><input class="fi" id="a_iban">
+    <button class="btn" type="submit">Save Settings</button>
+  </form>
+
+  <form id="aprod" style="margin-top:34px">
+    <h2 style="font-size:22px">Products: Prices &amp; Stock</h2>
+    <div class="tablewrap"><table class="adm"><thead><tr><th>SKU</th><th>Product</th><th>Price (PKR)</th><th>Stock</th></tr></thead><tbody></tbody></table></div>
+    <p style="margin-top:14px"><button class="btn" type="submit">Save Products</button></p>
+  </form>
+
+  <div style="margin-top:34px"><h2 style="font-size:22px">Orders</h2><div id="aorders"></div></div>
+  <div style="margin-top:34px"><h2 style="font-size:22px">Messages &amp; Enquiries</h2><div id="amsgs"></div></div>
+  <div style="margin-top:34px"><h2 style="font-size:22px">Newsletter Signups</h2><p class="muted" id="anews"></p></div>
+  <div style="margin-top:34px"><h2 style="font-size:22px">Reset Demo</h2><p class="muted">Restore the starting catalogue, settings and empty orders on this device.</p><button class="btn-dark" id="areset" type="button">Reset to Defaults</button></div>
+</div></section></main>
+<footer class="site" id="sitefooter"></footer>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

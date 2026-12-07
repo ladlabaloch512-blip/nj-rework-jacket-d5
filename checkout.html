@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout - NJ Rework Jacket</title>
+<meta name="description" content="Check out at NJ Rework Jacket with Cash on Delivery, Bank Transfer or Order via WhatsApp.">
+<link rel="icon" href="assets/img/logo.jpg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="checkout">
+<header class="site" id="siteheader"></header>
+<main><section><div class="wrap" id="coroot">
+  <h1>Checkout</h1>
+  <form id="coform">
+    <div class="split" style="align-items:start">
+      <div>
+        <h2 style="font-size:22px">Your Details</h2>
+        <label class="fl" for="cname">Full name</label><input class="fi" id="cname" name="cname" required autocomplete="name">
+        <label class="fl" for="cphone">Phone / WhatsApp</label><input class="fi" id="cphone" name="cphone" required autocomplete="tel">
+        <label class="fl" for="ccity">City</label><input class="fi" id="ccity" name="ccity" required>
+        <label class="fl" for="caddress">Address</label><input class="fi" id="caddress" name="caddress">
+        <label class="fl" for="cnotes">Order notes (optional)</label><textarea class="fi" id="cnotes" name="cnotes"></textarea>
+        <h2 style="font-size:22px;margin-top:26px">Payment</h2>
+        <div id="payopts"></div>
+      </div>
+      <div class="patch">
+        <h3>Order Summary</h3>
+        <div id="cosummary"></div>
+        <button class="btn" type="submit" style="width:100%;margin-top:14px">Place Order</button>
+        <p class="muted" style="margin-top:10px">We reply to confirm the details of your order before anything is finalised.</p>
+      </div>
+    </div>
+  </form>
+</div></section></main>
+<footer class="site" id="sitefooter"></footer>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

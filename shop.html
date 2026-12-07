@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop All Jackets - NJ Rework Jacket</title>
+<meta name="description" content="Browse all jackets at NJ Rework Jacket: rework, workwear, leather, denim, bomber and winter jackets at starting catalogue prices.">
+<link rel="icon" href="assets/img/logo.jpg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="shop">
+<header class="site" id="siteheader"></header>
+<main><section><div class="wrap">
+  <h1>Shop All Jackets</h1>
+  <p class="muted" style="max-width:62ch">Filter by category, material and size, or search by name. Prices are starting catalogue prices shown on this site.</p>
+  <div class="filters">
+    <select id="fcat" aria-label="Filter by category"></select>
+    <select id="fmat" aria-label="Filter by material"></select>
+    <select id="fsize" aria-label="Filter by size"></select>
+    <select id="fsort" aria-label="Sort products"><option value="">Sort: Featured</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option><option value="name">Name: A to Z</option></select>
+    <span class="muted" id="shopcount" style="align-self:center"></span>
+  </div>
+  <div class="pgrid" id="shopgrid"></div>
+</div></section></main>
+<footer class="site" id="sitefooter"></footer>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
