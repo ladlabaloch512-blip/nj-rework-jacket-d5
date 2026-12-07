@@ -217,6 +217,9 @@ table.sizes td:first-child{color:var(--cream);font-weight:700}
   table.sizes{min-width:0}
   table.sizes th,table.sizes td{padding:10px 8px;font-size:14px}
 }
+@media(max-width:480px){
+  table.sizes th,table.sizes td{padding:10px 5px;font-size:13px}
+}
 /* footer */
 footer.site{background:#070707;margin-top:0}
 .foot-main{display:grid;gap:28px;padding:44px 0 10px}
