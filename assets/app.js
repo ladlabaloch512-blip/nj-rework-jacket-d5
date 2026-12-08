@@ -128,7 +128,7 @@ function initShop(){
     if(fm.value)list=list.filter(p=>p.material===fm.value);
     if(fs.value)list=list.filter(p=>p.sizes.includes(fs.value));
     if(fsort.value==='low')list.sort((a,b)=>a.price-b.price); if(fsort.value==='high')list.sort((a,b)=>b.price-a.price); if(fsort.value==='name')list.sort((a,b)=>a.name.localeCompare(b.name));
-    $('#shopcount').textContent=list.length+' jackets';
+    const sc=$('#shopcount');sc.textContent=list.length+' jackets';sc.classList.remove('fadein');void sc.offsetWidth;sc.classList.add('fadein');
     productGridInto(grid,list)};
   [fc,fm,fs,fsort].forEach(el=>el.addEventListener('change',run)); run();
 }
@@ -211,6 +211,7 @@ function initCheckout(){
     if(show&&bp.hidden){bp.hidden=false;if(!reduced()&&bp.animate){bp.style.overflow='hidden';const a=bp.animate([{height:'0px',opacity:'0'},{height:bp.scrollHeight+'px',opacity:'1'}],{duration:260,easing:'ease'});a.onfinish=()=>{bp.style.overflow=''}}}
     else if(!show&&!bp.hidden){if(reduced()||!bp.animate){bp.hidden=true}else{bp.style.overflow='hidden';const a=bp.animate([{height:bp.scrollHeight+'px',opacity:'1'},{height:'0px',opacity:'0'}],{duration:220,easing:'ease'});a.onfinish=()=>{bp.hidden=true;bp.style.overflow=''}}}};
   $$('input[name="pay"]',form).forEach(r=>r.addEventListener('change',syncPanel)); syncPanel();
+  $$('input[name="pay"]',form).forEach(r=>r.addEventListener('change',()=>{const tt=$('#cosummary .sumrow.total');if(tt){tt.classList.remove('flash');void tt.offsetWidth;tt.classList.add('flash')}}));
   $$('[data-copy]',form).forEach(b=>b.addEventListener('click',()=>{const done=()=>{b.textContent='Copied';b.classList.add('copied');setTimeout(()=>{b.textContent='Copy';b.classList.remove('copied')},1600)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(b.dataset.copy).then(done,done);else done()}));
   const rc=form.querySelector('#receipt');if(rc)rc.addEventListener('change',()=>{const n=$('#rcptname');if(n){n.textContent=rc.files&&rc.files[0]?('Receipt attached: '+rc.files[0].name):'';n.classList.remove('fadein');void n.offsetWidth;if(n.textContent)n.classList.add('fadein')}});
   form.addEventListener('submit',e=>{
@@ -271,7 +272,7 @@ function initAdmin(){
   tb.innerHTML=ST.products.map(p=>'<tr><td data-label="SKU">'+p.sku+'</td><td data-label="Product">'+p.name+'</td><td data-label="Price (PKR)"><input type="number" min="0" value="'+p.price+'" data-price="'+p.id+'" aria-label="Price for '+p.name+'"></td><td data-label="Stock"><select data-stock="'+p.id+'" aria-label="Stock for '+p.name+'">'+['In Stock','Low Stock','Out of Stock'].map(s=>'<option'+(p.stock===s?' selected':'')+'>'+s+'</option>').join('')+'</select></td></tr>').join('');
   $('#aprod').addEventListener('submit',e=>{e.preventDefault();working(e.target.querySelector('button[type="submit"]'),'Saving\u2026',()=>{$$('[data-price]',tb).forEach(inp=>{const p=prod(inp.dataset.price);if(p)p.price=Math.max(0,+inp.value||0)});$$('[data-stock]',tb).forEach(sel=>{const p=prod(sel.dataset.stock);if(p)p.stock=sel.value});save();toast('Product prices and stock saved.')})});
   $('#aorders').innerHTML=ST.orders.length?ST.orders.slice().reverse().map(o=>'<div class="cartrow" style="grid-template-columns:1fr"><div><strong>'+o.number+'</strong> / '+o.name+' / '+o.city+' / '+o.payment+' / '+money(o.total)+(o.receipt?'<br><span class="small">Receipt: '+o.receipt+'</span>':'')+'<br><label class="small">Status <select data-ostatus="'+o.number+'">'+['New','Confirmed','Delivered','Cancelled'].map(s=>'<option'+(o.status===s?' selected':'')+'>'+s+'</option>').join('')+'</select></label></div></div>').join(''):'<p class="muted">No orders yet.</p>';
-  $$('[data-ostatus]').forEach(sel=>sel.addEventListener('change',()=>{const o=ST.orders.find(x=>x.number===sel.dataset.ostatus);if(o){o.status=sel.value;save();toast('Order status updated.')}}));
+  $$('[data-ostatus]').forEach(sel=>sel.addEventListener('change',()=>{const o=ST.orders.find(x=>x.number===sel.dataset.ostatus);if(o){o.status=sel.value;save();toast('Order status updated.');const row=sel.closest('.cartrow');if(row){row.classList.remove('flash');void row.offsetWidth;row.classList.add('flash')}}}));
   $('#amsgs').innerHTML=ST.messages.length?ST.messages.slice().reverse().map(m=>'<p><strong>'+m.name+'</strong> <span class="small">'+(m.phone||m.email||'')+'</span><br><span class="muted">'+m.message+'</span></p>').join(''):'<p class="muted">No messages yet.</p>';
   $('#anews').textContent=ST.newsletter.length?ST.newsletter.map(n=>n.email).join(', '):'No signups yet.';
   $('#areset').addEventListener('click',()=>{localStorage.removeItem(LSKEY);location.reload()});
@@ -291,11 +292,30 @@ function initFaq(){
 function initImgFade(){
   $$('main img').forEach(im=>{if(im.complete&&im.naturalWidth>0)return;im.classList.add('imgload');const done=()=>im.classList.add('in');im.addEventListener('load',done,{once:true});im.addEventListener('error',done,{once:true})});
 }
+/* Round 2: scroll entrances. Progressive enhancement only - the .rv state
+   is added here, so no-JS and reduced-motion pages are fully visible as
+   served. Grid children stagger; dynamically re-rendered grids (shop
+   filters, gallery, wishlist) re-enter through the mutation watcher. */
+let rvObs=null,rvSeen=null;
+function rvTargets(){
+  if(document.body.dataset.page==='admin')return[];
+  return $$('main section, main .patch, main .detailsec, main .faqitem, .steps li, .qualityband>div, .pgrid>*, .catgrid>*, .galgrid>*').filter(el=>!el.closest('#cartside'));
+}
+function initReveal(){
+  if(reduced()||!('IntersectionObserver' in window))return;
+  if(!rvObs){rvSeen=new WeakSet();rvObs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rvObs.unobserve(e.target)}})},{threshold:.08,rootMargin:'0px 0px -4% 0px'})}
+  rvTargets().forEach(el=>{if(rvSeen.has(el))return;rvSeen.add(el);
+    const p=el.parentElement;
+    if(p&&(p.classList.contains('pgrid')||p.classList.contains('catgrid')||p.classList.contains('galgrid'))){const idx=Array.prototype.indexOf.call(p.children,el);el.style.transitionDelay=Math.min(idx,7)*45+'ms'}
+    el.classList.add('rv');rvObs.observe(el)});
+  if(!window.__rvmo){window.__rvmo=1;let pend=false;new MutationObserver(()=>{if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;initReveal()})}).observe(document.body,{childList:true,subtree:true})}
+}
 function initPage(){
   renderChrome();
   const pg=document.body.dataset.page;
   ({home:initHome,shop:initShop,category:initCategory,product:initProduct,cart:initCart,checkout:initCheckout,confirmation:initConfirmation,wishlist:initWishlist,gallery:initGallery,contact:initContact,wholesale:initWholesale,admin:initAdmin}[pg]||(()=>{}))();
   initFaq();
   initImgFade();
+  initReveal();
 }
 document.addEventListener('DOMContentLoaded',initPage);
