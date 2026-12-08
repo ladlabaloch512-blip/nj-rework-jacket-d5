@@ -256,7 +256,7 @@ table.adm select,#aorders select{background:#161616;border:1px solid var(--line)
 /* ---- Animations pass (?v=3): logical motion only. Every animation explains
    a change or gives feedback; transform/opacity; 300ms or under except the
    hero crossfade (500ms); content is visible on arrival; no bounce, no
-   decorative lifts; the reduced-motion block below switches all of it off. */
+   decorative lifts. */
 @keyframes pagein{from{opacity:.55}to{opacity:1}}
 body{animation:pagein .28s ease-out}
 @keyframes caprise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
@@ -333,12 +333,11 @@ input.fi:focus,select.fi:focus,textarea.fi:focus,.filters select:focus,.searchro
   .pcard .pimg img,.cattile img,.galgrid img{transition:transform .3s ease}
   .pcard:hover .pimg img,.cattile:hover img,.galgrid figure:hover img{transform:scale(1.05)}
 }
-/* ---- Animations pass ROUND 2 (?v=4): maximum coverage. Entrances are
+/* ---- Animations pass ROUND 2 (?v=5): maximum coverage. Entrances are
    progressive enhancement only - the .rv state is added by JS, so content
-   is fully visible with no JS and under reduced motion; with motion the
-   entrance starts at opacity .85 with a bold 14px rise, never blank.
-   Transform/opacity only, no bounce, 300ms cap (hero drift is the hero
-   exception), everything off under prefers-reduced-motion below. */
+   is fully visible with no JS; the entrance starts at opacity .85 with a
+   bold 14px rise, never blank. Transform/opacity only, no bounce, 300ms
+   cap (hero drift is the hero exception). */
 /* section + block entrances, grids staggered by the reveal script */
 .rv{opacity:.85;transform:translateY(14px)}
 .rv.in{opacity:1;transform:none;transition:opacity .3s ease,transform .3s ease}
@@ -401,9 +400,3 @@ table.sizes tbody tr:hover,table.adm tbody tr:hover{background:rgba(212,175,55,.
 .count{animation:pop .3s ease}
 #aorders .cartrow,#amsgs p{animation:gfade .3s ease both}
 .drawer details[open ] a.dlink{animation:gfade .25s ease both}
-@media (prefers-reduced-motion: reduce){
-  html{scroll-behavior:auto}
-  *,*::before,*::after{transition:none !important;animation:none !important}
-  .rv{opacity:1 !important;transform:none !important}
-  .wafloat::after{display:none}
-}

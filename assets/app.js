@@ -16,7 +16,6 @@ const waNum=()=>String(ST.settings.whatsapp||'').replace(/\D/g,'');
 const waLink=text=>'https://wa.me/'+waNum()+(text?('?text='+encodeURIComponent(text)):'');
 const catName=id=>{const c=ST.categories.find(c=>c.id===id);return c?c.name:id};
 const prod=id=>ST.products.find(p=>p.id===id);
-const reduced=()=>window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function toast(msg){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t)}t.textContent=msg;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2400)}
 const ico={
  search:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>',
@@ -71,7 +70,7 @@ function renderChrome(){
   '</div>'+
   '<div class="foot-bottom stitch"><span>Crafted by ABIZ Global Services</span>'+(pays.length?'<span>Payment options: '+pays.join(', ')+'</span>':'')+'<span><a href="admin.html" style="color:var(--muted)">Admin</a></span></div></div>';
   if(!$('#wafloat')){const a=document.createElement('a');a.id='wafloat';a.className='wafloat';a.href=waLink();a.target='_blank';a.rel='noopener';a.setAttribute('aria-label','Chat on WhatsApp');a.innerHTML=ico.wa;document.body.appendChild(a)}
-  if(!$('#totop')){const b=document.createElement('button');b.id='totop';b.className='totop';b.type='button';b.setAttribute('aria-label','Back to top');b.innerHTML='&#8593;';b.addEventListener('click',()=>window.scrollTo({top:0,behavior:reduced()?'auto':'smooth'}));document.body.appendChild(b)}
+  if(!$('#totop')){const b=document.createElement('button');b.id='totop';b.className='totop';b.type='button';b.setAttribute('aria-label','Back to top');b.innerHTML='&#8593;';b.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));document.body.appendChild(b)}
   if(!window.__nj5scroll){window.__nj5scroll=1;const onScroll=()=>{const hd=$('header.site');if(hd)hd.classList.toggle('scrolled',window.scrollY>8);const t=$('#totop');if(t)t.classList.toggle('on',window.scrollY>600)};window.addEventListener('scroll',onScroll,{passive:true});onScroll()}
 }
 function stockLine(p){if(p.stock==='Out of Stock')return '<span class="dot out"></span>Out of Stock';if(p.stock==='Low Stock')return '<span class="dot low"></span>Low Stock';return '<span class="dot"></span>In Stock'}
@@ -99,7 +98,7 @@ function initHome(){
   track.innerHTML=ST.slides.map((s,i)=>'<div class="hero-slide'+(i===0?' on':'')+'"><div class="hero-media"><img src="'+s.image+'" alt="'+s.headline+'">'+(i===0?'<div class="hero-dots" role="tablist">'+ST.slides.map((_,j)=>'<button data-dot="'+j+'" aria-label="Slide '+(j+1)+'" aria-current="'+(j===0)+'"><i></i></button>').join('')+'</div><div class="hero-nav"><button data-prev aria-label="Previous slide">&#8249;</button><button data-next aria-label="Next slide">&#8250;</button></div>':'')+'</div><div class="hero-cap"><div class="kick">NJ Rework Jacket</div>'+(i===0?'<h1>'+s.headline+'</h1>':'<div class="slide-title">'+s.headline+'</div>')+'<p>'+s.line+'</p><a class="btn" href="'+s.ctaLink+'">'+s.ctaText+'</a></div></div>').join('');
   let cur=0,timer=null;const slides=$$('.hero-slide',track);
   const show=n=>{cur=(n+slides.length)%slides.length;slides.forEach((el,j)=>el.classList.toggle('on',j===cur));$$('[data-dot]',track).forEach((d,j)=>d.setAttribute('aria-current',j===cur?'true':'false'))};
-  const auto=()=>{if(reduced())return;clearInterval(timer);timer=setInterval(()=>show(cur+1),5000)};
+  const auto=()=>{clearInterval(timer);timer=setInterval(()=>show(cur+1),5000)};
   $('[data-next]',track).addEventListener('click',()=>{show(cur+1);auto()});
   $('[data-prev]',track).addEventListener('click',()=>{show(cur-1);auto()});
   $$('[data-dot]',track).forEach(d=>d.addEventListener('click',()=>{show(+d.dataset.dot);auto()}));
@@ -152,14 +151,14 @@ function initProduct(){
   $('#pmain').src=p.images[0]; $('#pmain').alt=p.name;
   $('#pthumbs').innerHTML=p.images.map((im,i)=>'<button data-th="'+i+'" class="'+(i===0?'sel':'')+'" aria-label="Picture '+(i+1)+'"><img src="'+im+'" alt="'+p.name+' picture '+(i+1)+'"></button>').join('');
   let mainIdx=0;
-  const setMain=(n,anim)=>{mainIdx=(n+p.images.length)%p.images.length;const m=$('#pmain');m.src=p.images[mainIdx];m.alt=p.name;$$('#pthumbs button').forEach((x,j)=>x.classList.toggle('sel',j===mainIdx));if(anim&&!reduced()){m.classList.remove('swap');void m.offsetWidth;m.classList.add('swap')}};
+  const setMain=(n,anim)=>{mainIdx=(n+p.images.length)%p.images.length;const m=$('#pmain');m.src=p.images[mainIdx];m.alt=p.name;$$('#pthumbs button').forEach((x,j)=>x.classList.toggle('sel',j===mainIdx));if(anim){m.classList.remove('swap');void m.offsetWidth;m.classList.add('swap')}};
   $$('#pthumbs [data-th]').forEach(b=>b.addEventListener('click',()=>setMain(+b.dataset.th,true)));
   const oldLb=$('.lightbox');if(oldLb)oldLb.remove();
   const lb=document.createElement('div');lb.className='lightbox';lb.setAttribute('role','dialog');lb.setAttribute('aria-modal','true');lb.setAttribute('aria-label','Picture viewer: '+p.name);
   lb.innerHTML='<img alt=""><div class="lbcap"></div><button type="button" class="lbnav lbprev" aria-label="Previous picture">&#8249;</button><button type="button" class="lbnav lbnext" aria-label="Next picture">&#8250;</button><button type="button" class="lbclose" aria-label="Close viewer">&times;</button>';
   document.body.appendChild(lb);
   const lbimg=$('img',lb),lbcap=$('.lbcap',lb);
-  const lbShow=n=>{setMain(n,false);lbimg.src=p.images[mainIdx];lbimg.alt=p.name+' picture '+(mainIdx+1);lbcap.textContent=p.name+' - '+(mainIdx+1)+' / '+p.images.length;if(!reduced()){lbimg.classList.remove('swap');void lbimg.offsetWidth;lbimg.classList.add('swap')}};
+  const lbShow=n=>{setMain(n,false);lbimg.src=p.images[mainIdx];lbimg.alt=p.name+' picture '+(mainIdx+1);lbcap.textContent=p.name+' - '+(mainIdx+1)+' / '+p.images.length;lbimg.classList.remove('swap');void lbimg.offsetWidth;lbimg.classList.add('swap')};
   const lbClose=()=>{lb.classList.remove('open');document.body.style.overflow=''};
   $('#pmain').addEventListener('click',()=>{lbShow(mainIdx);lb.classList.add('open');document.body.style.overflow='hidden'});
   $('.lbclose',lb).addEventListener('click',lbClose);
@@ -191,7 +190,7 @@ function initCart(){
   root.innerHTML=ST.cart.map(i=>{const p=prod(i.id);if(!p)return'';return '<div class="cartrow"><img src="'+p.images[0]+'" alt="'+p.name+'"><div><strong>'+p.name+'</strong><div class="small">'+p.sku+' / Size '+i.size+' / '+money(p.price)+'</div><div style="margin-top:8px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span class="qtyctl"><button data-dec="'+i.key+'" aria-label="Reduce quantity">-</button><span>'+i.qty+'</span><button data-inc="'+i.key+'" aria-label="Increase quantity">+</button></span><button class="tlink" data-rem="'+i.key+'">Remove</button></div></div></div>'}).join('');
   $$('[data-inc]',root).forEach(b=>b.addEventListener('click',()=>{qtyKey=b.dataset.inc;ST.cart.find(i=>i.key===b.dataset.inc).qty++;save();renderChrome();initCart()}));
   $$('[data-dec]',root).forEach(b=>b.addEventListener('click',()=>{qtyKey=b.dataset.dec;const it=ST.cart.find(i=>i.key===b.dataset.dec);it.qty=Math.max(1,it.qty-1);save();renderChrome();initCart()}));
-  $$('[data-rem]',root).forEach(b=>b.addEventListener('click',()=>{const apply=()=>{ST.cart=ST.cart.filter(i=>i.key!==b.dataset.rem);save();renderChrome();initCart()};const row=b.closest('.cartrow');if(row&&!reduced()){row.classList.add('leaving');setTimeout(apply,230)}else apply()}));
+  $$('[data-rem]',root).forEach(b=>b.addEventListener('click',()=>{const apply=()=>{ST.cart=ST.cart.filter(i=>i.key!==b.dataset.rem);save();renderChrome();initCart()};const row=b.closest('.cartrow');if(row){row.classList.add('leaving');setTimeout(apply,230)}else apply()}));
   $('#cartside').innerHTML='<div class="patch"><h3>Order summary</h3><div class="sumrow"><span>Items</span><span>'+ST.cart.reduce((a,i)=>a+i.qty,0)+'</span></div><div class="sumrow"><span>Delivery</span><span>Confirmed on order</span></div><div class="sumrow total"><span>Total</span><span>'+money(cartTotal())+'</span></div><a class="btn" href="checkout.html" style="width:100%;margin-top:12px">Go to Checkout</a><p style="margin-top:10px"><a class="tlink" href="shop.html">Continue shopping</a></p></div>';
   if(qtyKey){const rb=$('[data-inc="'+qtyKey+'"]',root);if(rb){const row=rb.closest('.cartrow');const qs=row&&row.querySelector('.qtyctl span');if(qs)qs.classList.add('flash')}const tt=$('#cartside .sumrow.total span:last-child');if(tt)tt.classList.add('flash');qtyKey=''}
 }
@@ -208,8 +207,8 @@ function initCheckout(){
   let firstSync=true;
   const syncPanel=()=>{const bp=$('#bankpanel');if(!bp)return;const show=form.pay.value==='bank';
     if(firstSync){bp.hidden=!show;firstSync=false;return}
-    if(show&&bp.hidden){bp.hidden=false;if(!reduced()&&bp.animate){bp.style.overflow='hidden';const a=bp.animate([{height:'0px',opacity:'0'},{height:bp.scrollHeight+'px',opacity:'1'}],{duration:260,easing:'ease'});a.onfinish=()=>{bp.style.overflow=''}}}
-    else if(!show&&!bp.hidden){if(reduced()||!bp.animate){bp.hidden=true}else{bp.style.overflow='hidden';const a=bp.animate([{height:bp.scrollHeight+'px',opacity:'1'},{height:'0px',opacity:'0'}],{duration:220,easing:'ease'});a.onfinish=()=>{bp.hidden=true;bp.style.overflow=''}}}};
+    if(show&&bp.hidden){bp.hidden=false;if(bp.animate){bp.style.overflow='hidden';const a=bp.animate([{height:'0px',opacity:'0'},{height:bp.scrollHeight+'px',opacity:'1'}],{duration:260,easing:'ease'});a.onfinish=()=>{bp.style.overflow=''}}}
+    else if(!show&&!bp.hidden){if(!bp.animate){bp.hidden=true}else{bp.style.overflow='hidden';const a=bp.animate([{height:bp.scrollHeight+'px',opacity:'1'},{height:'0px',opacity:'0'}],{duration:220,easing:'ease'});a.onfinish=()=>{bp.hidden=true;bp.style.overflow=''}}}};
   $$('input[name="pay"]',form).forEach(r=>r.addEventListener('change',syncPanel)); syncPanel();
   $$('input[name="pay"]',form).forEach(r=>r.addEventListener('change',()=>{const tt=$('#cosummary .sumrow.total');if(tt){tt.classList.remove('flash');void tt.offsetWidth;tt.classList.add('flash')}}));
   $$('[data-copy]',form).forEach(b=>b.addEventListener('click',()=>{const done=()=>{b.textContent='Copied';b.classList.add('copied');setTimeout(()=>{b.textContent='Copy';b.classList.remove('copied')},1600)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(b.dataset.copy).then(done,done);else done()}));
@@ -279,7 +278,7 @@ function initAdmin(){
 }
 function initFaq(){
   $$('.faqitem').forEach(d=>{if(d.__faqbound)return;d.__faqbound=1;const s=$('summary',d);if(!s)return;
-    s.addEventListener('click',e=>{if(reduced()||!d.animate||d.__animing)return;e.preventDefault();d.__animing=1;
+    s.addEventListener('click',e=>{if(!d.animate||d.__animing)return;e.preventDefault();d.__animing=1;
       const opening=!d.open;const fromH=d.offsetHeight;
       d.open=opening;const toH=d.offsetHeight;
       d.open=true;
@@ -293,16 +292,16 @@ function initImgFade(){
   $$('main img').forEach(im=>{if(im.complete&&im.naturalWidth>0)return;im.classList.add('imgload');const done=()=>im.classList.add('in');im.addEventListener('load',done,{once:true});im.addEventListener('error',done,{once:true})});
 }
 /* Round 2: scroll entrances. Progressive enhancement only - the .rv state
-   is added here, so no-JS and reduced-motion pages are fully visible as
-   served. Grid children stagger; dynamically re-rendered grids (shop
-   filters, gallery, wishlist) re-enter through the mutation watcher. */
+   is added here, so no-JS pages are fully visible as served. Grid children
+   stagger; dynamically re-rendered grids (shop filters, gallery, wishlist)
+   re-enter through the mutation watcher. */
 let rvObs=null,rvSeen=null;
 function rvTargets(){
   if(document.body.dataset.page==='admin')return[];
   return $$('main section, main .patch, main .detailsec, main .faqitem, .steps li, .qualityband>div, .pgrid>*, .catgrid>*, .galgrid>*').filter(el=>!el.closest('#cartside'));
 }
 function initReveal(){
-  if(reduced()||!('IntersectionObserver' in window))return;
+  if(!('IntersectionObserver' in window))return;
   if(!rvObs){rvSeen=new WeakSet();rvObs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rvObs.unobserve(e.target)}})},{threshold:.08,rootMargin:'0px 0px -4% 0px'})}
   rvTargets().forEach(el=>{if(rvSeen.has(el))return;rvSeen.add(el);
     const p=el.parentElement;
